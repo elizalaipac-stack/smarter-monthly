@@ -65,6 +65,8 @@ li b{color:var(--hot)}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);margin-top:40px;padding-top:12px}
 @media(max-width:1100px) and (min-width:901px){table{font-size:12.5px}th{font-size:11.5px}th,td{padding-left:2px;padding-right:2px}}
+.bd{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:start}
+@media(max-width:900px){.bd{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
  table,tbody,tfoot,tr,td{display:block}
@@ -135,11 +137,11 @@ P.kw=['關鍵字',tops(D.top.cur)
 
 // 預算
 const B=D.bud;let yr='';
-const M=D.spend.flatMap(([d,c])=>{if(num(d)){yr=d;return []}return [{m:yr+'/'+d,cost:c}]});
+const M=D.spend.flatMap(([d,c])=>{if(num(d)){yr=d;return []}return [{m:`${yr}年${+d.slice(0,2)}月`,cost:c}]});
 const inv=(rows,id)=>table(id,[col('發票','','m'),...(rows.some(r=>num(r[1]))?[col('發票金額','m','amt')]:[]),col('付款狀態','','pay'),col('開立狀態','','st')],rows.map(r=>({m:r[0],amt:r[1],pay:r[2]||'－',st:r[3]||'－'})));
-P.bd=['預算紀錄',`<h2>合約</h2>`+table('t_ct',[col('合約編號','','no'),col('廣告預算','m','a'),col('含稅.服','m','b')],D.contracts,{no:'小計',a:B.bs,b:B.gs})
- +`<h2>每期廣告花費</h2>`+table('t_sp',[col('期間','','m'),col('Google 關鍵字','m','cost'),col('含服含稅','m','gross')],M.map(r=>({...r,gross:r.cost*B.mult})),[{m:'廣告花費',cost:B.net,gross:B.net*B.mult},{m:'剩餘金額',cost:B.netL,gross:B.left}])
- +`<div class="cols">${D.contracts.map((c,i)=>`<div><h2>發票・${esc(c.no)}</h2>${inv(c.inv,'t_i'+i)}${c.issued?`<p class="hint">已開立發票總金額 ${F.m(c.issued)}</p>`:''}</div>`).join('')}</div>`];
+P.bd=['預算紀錄',`<div class="bd"><div>`+`<h2>合約</h2>`+table('t_ct',[col('合約編號','','no'),col('廣告預算','m','a'),col('含稅.服','m','b')],D.contracts,{no:'小計',a:B.bs,b:B.gs})
+ +D.contracts.map((c,i)=>`<h2>發票・${esc(c.no)}</h2>${inv(c.inv,'t_i'+i)}${c.issued?`<p class="hint">已開立發票總金額 ${F.m(c.issued)}</p>`:''}`).join('')
+ +`</div><div>`+`<h2>每期廣告花費</h2>`+table('t_sp',[col('月份','','m'),col('Google 關鍵字','m','cost'),col('含服含稅','m','gross')],M.map(r=>({...r,gross:r.cost*B.mult})),[{m:'廣告花費',cost:B.net,gross:B.net*B.mult},{m:'剩餘金額',cost:B.netL,gross:B.left}])+`</div></div>`];
 
 const sel=$('#month'),here=(D.period||'');
 if(window.MONTHS&&here){sel.innerHTML=MONTHS.map(([id,label])=>`<option value="${id}"${id===here?' selected':''}>${label}</option>`).join('');sel.hidden=false;sel.addEventListener('change',()=>{location.href=sel.value+'.html'+location.hash})}
